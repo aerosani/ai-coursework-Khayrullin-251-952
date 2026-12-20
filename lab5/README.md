@@ -1,5 +1,7 @@
 # ЛР № 5. Поиск по сказкам Габдуллы Тукая на татарском языке
 
+[Статья в PDF «Поиск двустиший в татарских сказках Габдуллы Тукая по целым словам и символьным триграммам»](article/Khayrullin_LR5.pdf)
+
 ## Исследовательский вопрос и гипотеза
 
 Как изменится доля запросов с подходящим двустишием в первой тройке, если в TF-IDF заменить целые слова символьными триграммами внутри слов?
@@ -83,6 +85,27 @@ python lab5/scripts/search.py --recalculate
 ```
 
 Скрипт заново сопоставит списки `*_top3` с эталонами `relevant_doc_ids`, сверит полученные оценки с `*_hit` и запишет сводную таблицу.
+
+Для проверки таблицы 1 статьи сгруппируйте строки `predictions.csv` по первым двум буквам `relevant_doc_ids` (SH, SA, KS). В каждой группе сложите значения `words_hit` и `trigrams_hit` по отдельности и разделите каждую сумму на число запросов группы. В таблице 2 приведены строки Q02, Q26 и Q29 того же файла.
+
+Чтобы проверить оценки для Q02 и Q26 в обсуждении, из папки `lab5/scripts` запустите в Python следующий расчёт. Он использует те же нормированные векторы, что и основной поиск. Для Q26 он показывает сходство с эталоном, который оказался за пределами первой тройки.
+
+```python
+from collections import Counter
+from math import fsum
+import search
+
+docs = search.read_csv(search.ROOT / "data" / "documents.csv")
+queries = search.read_csv(search.ROOT / "data" / "queries.csv")
+texts = {row["query_id"]: row["query"] for row in queries}
+idf, vectors = search.build_index(docs, search.trigrams)
+for query_id, doc_id in [("Q02", "SH_006"), ("Q26", "KS_031")]:
+    query = search.unit_vector(Counter(search.trigrams(texts[query_id])), idf)
+    parts = {t: weight * vectors[doc_id].get(t, 0) for t, weight in query.items()}
+    print(query_id, doc_id, round(fsum(parts.values()), 4))
+    if query_id == "Q02":
+        print("җиләк", round(fsum(parts[t] for t in search.trigrams("җиләк")), 4))
+```
 
 ## Результаты
 
