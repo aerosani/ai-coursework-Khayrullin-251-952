@@ -29,7 +29,10 @@ def couplets(path):
             for index in range(0, len(stanza), 2):
                 start, _, first = stanza[index]
                 _, end, second = stanza[index + 1]
-                yield start, end, f"{first}\n{second}"
+                text = f"{first}\n{second}"
+                # В «Шүрәле» окончание слова перенесено в начало второго стиха.
+                text = text.replace("күбәләк-\nләр ", "күбәләкләр\n")
+                yield start, end, text
             stanza = []
         elif path.name == "su_anasy.txt" and line in CONTINUATIONS:
             if not stanza:
